@@ -1,35 +1,30 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { Suspense, lazy, useContext, useState } from 'react'
 import Login from './components/Auth/Login'
-import EmployeeDashboard from './components/Dashboard/EmployeeDashboard'
-import AdminDashboard from './components/Dashboard/AdminDashboard'
-import { getLocalStorage, setLocalStorage } from './utils/localStorage'
 import { AuthContext } from './context/AuthProvider'
 
+const EmployeeDashboard = lazy(() =>
+  import('./components/Dashboard/EmployeeDashboard'),
+)
+const AdminDashboard = lazy(() => import('./components/Dashboard/AdminDashboard'))
+
+const getStoredUser = () => {
+  const loggedInUser = localStorage.getItem('loggedInUser')
+  if (!loggedInUser) {
+    return null
+  }
+  try {
+    return JSON.parse(loggedInUser)
+  } catch {
+    return null
+  }
+}
+
 const App = () => {
+  const storedUser = getStoredUser()
+  const [user, setUser] = useState(storedUser?.role ?? null) //emp or admin
+  const [LoggedInUserData, setLoggedInUserData] = useState(storedUser?.data ?? null)
 
-  const [user, setUser] = useState(null) //emp or admin
-  const [LoggedInUserData, setLoggedInUserData] = useState(null)
-
-  //getting global data  auth data {employees,admin}
   const authData = useContext(AuthContext)
-  console.log("auth data", authData);
- 
-
-  //here loggedInUser is saved in local storage so do not login again and again
-  useEffect(() => {
-    const loggedInUser = localStorage.getItem("loggedInUser");
-   
-    if (loggedInUser) {
-      const userData = JSON.parse(loggedInUser)
-      if (userData) {
-       
-        setUser(userData.role)
-        setLoggedInUserData(userData.data)
-      }
-    }
-  }, [])
-
-
 
   const handleLogin = (email, password) => {
     if (email == "admin@me.com" && password == '123') {
@@ -62,8 +57,10 @@ const App = () => {
   return (
     <>
       {!user ? <Login handleLogin={handleLogin} /> : null}
-      {user == "admin" ? <AdminDashboard data={LoggedInUserData} changeUser={setUser} /> : null}
-      {user == "employee" ? <EmployeeDashboard data={LoggedInUserData} changeUser={setUser} /> : null}
+      <Suspense fallback={<div className="p-10 text-white bg-[#1c1c1c] min-h-screen">Loading dashboard...</div>}>
+        {user == "admin" ? <AdminDashboard data={LoggedInUserData} changeUser={setUser} /> : null}
+        {user == "employee" ? <EmployeeDashboard data={LoggedInUserData} changeUser={setUser} /> : null}
+      </Suspense>
     </>
   )
 }
