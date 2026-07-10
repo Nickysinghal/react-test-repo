@@ -1,10 +1,8 @@
 import React, { useContext } from 'react'
-import { AuthContext } from '../../context/AuthProvider'
+import { AuthContext } from '../../context/AuthContext'
 
 const AllTask = () => {
   const authData = useContext(AuthContext);
-  console.log(authData.employees);
-  authData.employees.map((emp,idx) => {console.log(emp.id)})
 
   return (
     <div className='h-80 bg-black rounded p-2'>

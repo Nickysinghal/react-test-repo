@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useContext, useState } from 'react'
 import Login from './components/Auth/Login'
-import { AuthContext } from './context/AuthProvider'
+import { AuthContext } from './context/AuthContext'
 
 const EmployeeDashboard = lazy(() =>
   import('./components/Dashboard/EmployeeDashboard'),

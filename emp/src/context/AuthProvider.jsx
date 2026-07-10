@@ -1,35 +1,26 @@
-import React, { createContext, useEffect, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { getLocalStorage, setLocalStorage } from '../utils/localStorage'
-
-export const AuthContext = createContext()
+import { AuthContext } from './AuthContext'
 
 const AuthProvider = ({ children }) => {
-
-    const [userData, setUserData] = useState(null)
-
-    const updateEmployees = (updatedEmployees) => {
-        setUserData(prev => ({ ...prev, employees: updatedEmployees }))
-    }
-
-    console.log("auth provider",userData)
-    //runs in side stack
-    useEffect(() => {
-        if (!localStorage.getItem("Employees")) {
+    const [userData, setUserData] = useState(() => {
+        if (!localStorage.getItem('Employees')) {
             setLocalStorage()
         }
-        const { employees, admin } = getLocalStorage();
-        setUserData({ employees, admin })
+        const { employees, admin } = getLocalStorage()
+        return { employees, admin }
+    })
+
+    const updateEmployees = useCallback((updatedEmployees) => {
+        setUserData((prev) => ({ ...(prev ?? {}), employees: updatedEmployees }))
     }, [])
 
-    return (
-        <div>
-            <AuthContext.Provider value={{...userData, updateEmployees}}>
-                {children}
-
-            </AuthContext.Provider>
-
-        </div>
+    const contextValue = useMemo(
+        () => ({ ...userData, updateEmployees }),
+        [userData, updateEmployees],
     )
+
+    return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
 }
 
 export default AuthProvider
